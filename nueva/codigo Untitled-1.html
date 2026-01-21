@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Escáner de Código QR</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background-color: #111;
+      color: #fff;
+      text-align: center;
+    }
+
+    h2 {
+      margin-top: 20px;
+    }
+
+    video {
+      width: 100%;
+      max-width: 400px;
+      margin-top: 20px;
+      border: 3px solid #00ffcc;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>Escanear código QR</h2>
+  <p>Apunta la cámara al código</p>
+
+  <video id="video" autoplay playsinline></video>
+
+  <script>
+    const video = document.getElementById("video");
+
+    // 👉 IMAGEN ONLINE CONFIGURADA
+    const IMAGE_URL = "https://ih1.redbubble.net/image.3997980320.9710/bg,f8f8f8-flat,750x,075,f-pad,750x1000,f8f8f8.jpg";
+
+    async function iniciarEscaner() {
+      if (!("BarcodeDetector" in window)) {
+        alert("Tu navegador no soporta escaneo de códigos QR.");
+        return;
+      }
+
+      const detector = new BarcodeDetector({ formats: ["qr_code"] });
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" }
+      });
+
+      video.srcObject = stream;
+
+      setInterval(async () => {
+        try {
+          const codigos = await detector.detect(video);
+          if (codigos.length > 0) {
+            window.location.href = IMAGE_URL;
+          }
+        } catch (error) {
+          console.error("Error al escanear:", error);
+        }
+      }, 500);
+    }
+
+    iniciarEscaner();
+  </script>
+
+</body>
+</html>
